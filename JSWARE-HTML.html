@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSware — JSON networks &amp; metered traffic</title>
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --paper: #fffdf9;
+      --ink: #1b1a17;
+      --muted: #5c584f;
+      --line: #262420;
+      --soft-line: #d5cfc2;
+      --accent: #b8332a;
+      --code-bg: #ebe6da;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      padding: 28px 26px;
+    }
+
+    header {
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 3px 8px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    h2 {
+      margin: 28px 0 12px;
+      font-size: 20px;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul {
+      margin: 8px 0 16px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    p code, li code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 0.92em;
+    }
+
+    pre {
+      margin: 12px 0 18px;
+      padding: 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--soft-line);
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .sim-box {
+      border: 1px solid var(--line);
+      background: #faf8f3;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #92261f;
+      border-color: #92261f;
+    }
+
+    .stats {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--code-bg);
+    }
+
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      max-height: 190px;
+      overflow-y: auto;
+      background: #1b1a17;
+      color: #f4f2ec;
+      padding: 10px 12px;
+    }
+
+    .log div {
+      margin-bottom: 4px;
+    }
+
+    .err {
+      color: #ff7b72;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--soft-line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="tag">Python module · JSON topology · billing</div>
+      <h1>JSware</h1>
+      <p class="lead">
+        Define networks in JSON, route packets across local or HTTP endpoints, and bill traffic per kilobyte and per request.
+      </p>
+    </header>
+
+    <section>
+      <h2>What it does</h2>
+      <p>
+        JSware is a small Python library for working with JSON-described networks where every packet or request costs credits from a balance. If funds run out, it raises <code>InsufficientInternetBalanceError</code> instead of sending traffic silently.
+      </p>
+      <ul>
+        <li><strong>JSON networks:</strong> load or update nodes, routes, protocol, and active flag from a JSON string or dict, and export back to JSON.</li>
+        <li><strong>Metered billing:</strong> charges based on <code>rate_per_kb</code> and <code>rate_per_request</code>, keeping track of bytes, requests, spent total, and a transaction ledger.</li>
+        <li><strong>Local and remote routes:</strong> handles <code>local://</code> targets for offline tests and real <code>http://</code> or <code>https://</code> URLs with outgoing plus incoming byte counting.</li>
+        <li><strong>Saved state:</strong> writes balance, networks, and recent ledger entries to a JSON state file so runs pick up where they left off.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Quick snippet</h2>
+<pre><code>from jsware import JSware, InsufficientInternetBalanceError
+
+net = JSware(balance=10.0, rate_per_kb=0.10, rate_per_request=0.50)
+net.create_network_from_json({
+    "id": "mesh_1",
+    "nodes": [{"id": "phone"}, {"id": "relay"}],
+    "routes": {"ping_local": "local://relay/ping"}
+})
+
+try:
+    res = net.send_packet("mesh_1", "ping_local", {"msg": "hi"})
+    print(res, net.status())
+except InsufficientInternetBalanceError as exc:
+    print("Blocked:", exc)
+    net.top_up(20.0)</code></pre>
+    </section>
+
+    <section>
+      <h2>Quick billing check (browser toy)</h2>
+      <p>
+        Just a quick local scratchpad in JS to feel how balance drops when packets go out and blocks when empty:
+      </p>
+      <div class="sim-box">
+        <div class="controls">
+          <button class="primary" id="btnSend">Send packet (0.60 cr)</button>
+          <button id="btnTopup">Top up +5.00 cr</button>
+          <button id="btnReset">Reset</button>
+        </div>
+        <div class="stats" id="stats">Balance: 1.80 cr | Sent packets: 0 | Total spent: 0.00 cr</div>
+        <div class="log" id="log"><div>Ready. Click "Send packet" until balance hits zero.</div></div>
+      </div>
+    </section>
+
+    <footer>
+      JSware notes &mdash; built for small scripts, offline mobile testing, and credit-limited network rules.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      let balance = 1.8;
+      let sent = 0;
+      let spent = 0;
+      const packetCost = 0.6;
+
+      const statsEl = document.getElementById("stats");
+      const logEl = document.getElementById("log");
+
+      function renderStats() {
+        statsEl.textContent =
+          "Balance: " + balance.toFixed(2) + " cr | " +
+          "Sent packets: " + sent + " | " +
+          "Total spent: " + spent.toFixed(2) + " cr";
+      }
+
+      function addLog(text, isErr) {
+        const line = document.createElement("div");
+        if (isErr) line.className = "err";
+        line.textContent = text;
+        logEl.appendChild(line);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      document.getElementById("btnSend").addEventListener("click", function () {
+        if (balance < packetCost) {
+          addLog(
+            "InsufficientInternetBalanceError: need " + packetCost.toFixed(2) +
+            ", have " + balance.toFixed(2),
+            true
+          );
+          return;
+        }
+        balance = +(balance - packetCost).toFixed(2);
+        spent = +(spent + packetCost).toFixed(2);
+        sent += 1;
+        renderStats();
+        addLog("Packet #" + sent + " sent (-" + packetCost.toFixed(2) + " cr)");
+      });
+
+      document.getElementById("btnTopup").addEventListener("click", function () {
+        balance = +(balance + 5.0).toFixed(2);
+        renderStats();
+        addLog("Topped up +5.00 cr (balance: " + balance.toFixed(2) + ")");
+      });
+
+      document.getElementById("btnReset").addEventListener("click", function () {
+        balance = 1.8;
+        sent = 0;
+        spent = 0;
+        logEl.innerHTML = "";
+        renderStats();
+        addLog("Reset to 1.80 cr.");
+      });
+    })();
+  </script>
+</body>
+          </html>
+          
