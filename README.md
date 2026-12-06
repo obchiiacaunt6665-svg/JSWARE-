@@ -1,2 +1,0 @@
-# JSWARE-
-JSware python plugin 
